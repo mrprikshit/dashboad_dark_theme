@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dark Theme Dashboard</title>
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css" rel="stylesheet">
+<style>
+  body {background-color: #121212; color: #f0f0f0;}
+  .sidebar {background-color: #1e1e1e; min-height: 100vh; padding-top: 1rem;}
+  .sidebar a {color: #bbb; text-decoration: none;}
+  .sidebar a:hover {color: #fff;}
+  .card {background-color: #1e1e1e; border: none; color: #f0f0f0;}
+  .delete-btn {cursor: pointer; color: #ff6b6b;}
+  .delete-btn:hover {color: #ff4d4d;}
+</style>
+</head>
+<body>
+<div class="container-fluid">
+  <div class="row">
+    <nav class="col-md-2 col-lg-2 sidebar d-flex flex-column">
+      <h4 class="text-white px-3 mb-4">Dashboard</h4>
+      <a href="#" class="px-3 py-2"><i class="bi bi-house"></i> Home</a>
+      <a href="#" class="px-3 py-2"><i class="bi bi-bar-chart"></i> Analytics</a>
+      <a href="#" class="px-3 py-2"><i class="bi bi-people"></i> Users</a>
+      <a href="#" class="px-3 py-2"><i class="bi bi-bag"></i> Products</a>
+      <a href="#" class="px-3 py-2"><i class="bi bi-envelope"></i> Messages</a>
+      <a href="#" class="px-3 py-2"><i class="bi bi-gear"></i> Settings</a>
+    </nav>
+    <main class="col-md-10 col-lg-10 p-4">
+      <div class="row g-4">
+        <div class="col-md-3"><div class="card p-3 text-center"><h5><i class="bi bi-graph-up"></i> Sales</h5><p class="fs-4">$12,345</p></div></div>
+        <div class="col-md-3"><div class="card p-3 text-center"><h5><i class="bi bi-people-fill"></i> Users</h5><p class="fs-4">1,234</p></div></div>
+        <div class="col-md-3"><div class="card p-3 text-center"><h5><i class="bi bi-cash-stack"></i> Revenue</h5><p class="fs-4">$8,910</p></div></div>
+        <div class="col-md-3"><div class="card p-3 text-center"><h5><i class="bi bi-bell-fill"></i> Alerts</h5><p class="fs-4">5</p></div></div>
+      </div>
+      <div class="row g-4 mt-2">
+        <div class="col-lg-8">
+          <div class="card p-3">
+            <h5><i class="bi bi-table"></i> Recent Activity</h5>
+            <table class="table table-dark table-striped mt-3">
+              <thead><tr><th>Date</th><th>Activity</th><th>Status</th></tr></thead>
+              <tbody>
+                <tr><td>2025-08-14</td><td>New user registration</td><td><span class="badge bg-success">Completed</span></td></tr>
+                <tr><td>2025-08-13</td><td>Product sale</td><td><span class="badge bg-primary">In Progress</span></td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+        <div class="col-lg-4">
+          <div class="card p-3">
+            <h5><i class="bi bi-chat-dots"></i> Quick Notes</h5>
+            <textarea id="quickNoteInput" class="form-control bg-dark text-white mt-2" rows="6" placeholder="Write your notes here..."></textarea>
+            <button id="saveNoteBtn" class="btn btn-primary mt-3 w-100"><i class="bi bi-save"></i> Save</button>
+          </div>
+        </div>
+      </div>
+      <div class="row g-4 mt-2">
+        <div class="col-lg-6">
+          <div class="card p-3">
+            <h5><i class="bi bi-calendar-event"></i> Upcoming Events</h5>
+            <ul class="list-group list-group-flush bg-dark">
+              <li class="list-group-item bg-dark text-white">Meeting with Client - Aug 20</li>
+              <li class="list-group-item bg-dark text-white">Product Launch - Sep 1</li>
+              <li class="list-group-item bg-dark text-white">Quarterly Review - Sep 15</li>
+            </ul>
+          </div>
+        </div>
+        <div class="col-lg-6">
+          <div class="card p-3">
+            <h5><i class="bi bi-journal-text"></i> Saved Notes</h5>
+            <ul id="savedNotesList" class="list-group list-group-flush bg-dark"></ul>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+</div>
+<script>
+  const noteInput = document.getElementById('quickNoteInput');
+  const saveBtn = document.getElementById('saveNoteBtn');
+  const savedNotesList = document.getElementById('savedNotesList');
+  function loadNotes() {
+    const notes = JSON.parse(localStorage.getItem('quickNotes') || '[]');
+    savedNotesList.innerHTML = '';
+    if (notes.length === 0) {
+      const li = document.createElement('li');
+      li.className = 'list-group-item bg-dark text-white';
+      li.textContent = 'No saved notes yet.';
+      savedNotesList.appendChild(li);
+    } else {
+      notes.forEach((note, index) => {
+        const li = document.createElement('li');
+        li.className = 'list-group-item bg-dark text-white d-flex justify-content-between align-items-center';
+        const span = document.createElement('span');
+        span.textContent = note;
+        const delBtn = document.createElement('i');
+        delBtn.className = 'bi bi-trash delete-btn';
+        delBtn.dataset.index = index;
+        li.appendChild(span);
+        li.appendChild(delBtn);
+        savedNotesList.appendChild(li);
+      });
+    }
+  }
+  function deleteNote(index) {
+    const notes = JSON.parse(localStorage.getItem('quickNotes') || '[]');
+    notes.splice(index, 1);
+    localStorage.setItem('quickNotes', JSON.stringify(notes));
+    loadNotes();
+  }
+  saveBtn.addEventListener('click', () => {
+    const note = noteInput.value.trim();
+    if (note) {
+      const notes = JSON.parse(localStorage.getItem('quickNotes') || '[]');
+      notes.push(note);
+      localStorage.setItem('quickNotes', JSON.stringify(notes));
+      noteInput.value = '';
+      loadNotes();
+    }
+  });
+  savedNotesList.addEventListener('click', (e) => {
+    if (e.target.classList.contains('delete-btn')) {
+      const index = parseInt(e.target.getAttribute('data-index'), 10);
+      deleteNote(index);
+    }
+  });
+  document.addEventListener('DOMContentLoaded', loadNotes);
+</script>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>
